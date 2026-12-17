@@ -20,48 +20,41 @@
   background-color: #FFFFFF !important;
 }
 
-/* Header / toolbar — sage green, relative for absolute date centering */
+/* Header / toolbar — sage green. One flex row: the month/year title on the
+ * left takes the free space, the Week/Month/Agenda tabs and the
+ * prev/Today/next buttons stay grouped on the right. The title used to be an
+ * absolute overlay centred across the whole row, which sat on top of the
+ * right-aligned tabs at every width from 600px to ~1120px. */
 .dhx_cal_navline {
   background-color: #6b7b5e !important;
   color: #FFFFFF !important;
   font-family: Archivo, system-ui, sans-serif !important;
-  position: relative !important;
   justify-content: space-between !important;
+  /* Never wrap: a wrapped row dropped Today and the next arrow onto a
+   * second line. The title truncates instead. */
+  flex-wrap: nowrap !important;
 }
 
-/* Month/year title — true center via absolute overlay */
+/* Month/year title — flows in the row, first, and gives way (with an
+ * ellipsis) before it would ever run under a button. */
 .dhx_cal_date {
   color: #FFFFFF !important;
   font-family: Georgia, serif !important;
   font-weight: 600 !important;
-  position: absolute !important;
-  left: 0 !important;
-  right: 0 !important;
-  text-align: center !important;
-  pointer-events: none !important;
-}
-
-/* Tab buttons — stay grouped left */
-.dhx_cal_tab {
-  position: relative !important;
-  z-index: 1 !important;
+  position: static !important;
+  order: 0 !important;
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  white-space: nowrap !important;
+  text-align: left !important;
+  padding: 0 12px 0 8px !important;
 }
 
 /* Keep standalone tabs flush with segmented group */
 .dhx_cal_tab_standalone {
   margin-left: 0 !important;
-}
-
-/* Spacer between tabs and nav buttons */
-.dhx_cal_navline::after {
-  content: '' !important;
-  flex: 1 1 0% !important;
-}
-
-/* Nav buttons — stay grouped right, above the absolute date */
-.dhx_cal_nav_button {
-  position: relative !important;
-  z-index: 1 !important;
 }
 
 /* Navigation buttons (prev/next) — white chevrons on sage, with a clearly
@@ -101,7 +94,7 @@
 }
 
 /* Larger touch targets on mobile / coarse pointers */
-@media (max-width: 600px), (pointer: coarse) {
+@media (max-width: 599.98px), (pointer: coarse) {
   .dhx_cal_prev_button,
   .dhx_cal_next_button {
     min-width: 44px !important;
@@ -138,6 +131,37 @@
   background-color: #4A3728 !important;
   color: #FFFFFF !important;
   border-color: #4A3728 !important;
+}
+
+/* Narrow single-row toolbar (600px up to a small tablet): dhtmlx gives each
+ * tab a 90px min-width, which leaves the title no room. Let the tabs size
+ * to their labels here so "December 2026" still fits in full. */
+@media (min-width: 600px) and (max-width: 759.98px) {
+  .dhx_cal_tab {
+    min-width: 0 !important;
+    padding: 0 10px !important;
+  }
+
+  .dhx_cal_date {
+    font-size: 20px !important;
+    padding-right: 8px !important;
+  }
+
+  .dhx_cal_today_button {
+    margin: 0 4px !important;
+  }
+}
+
+/* Below ~820px the week view's "13 Dec 2026 – 19 Dec 2026" does not fit on
+ * one line beside the buttons: break it over two lines rather than cut it. */
+@media (min-width: 600px) and (max-width: 819.98px) {
+  .dhx_cal_date {
+    white-space: normal !important;
+    line-height: 1.15 !important;
+    display: -webkit-box !important;
+    -webkit-box-orient: vertical !important;
+    -webkit-line-clamp: 2 !important;
+  }
 }
 
 /* Day headers (Sunday, Monday...) */
@@ -318,8 +342,11 @@
 }
 
 /* Phone header: title and arrows on one row, a single segmented
- * Week | Month | Agenda control with Today on the right on the next. */
-@media (max-width: 600px) {
+ * Week | Month | Agenda control with Today on the right on the next.
+ * calendar.js switches to this two-row layout when window.innerWidth < 600
+ * (compact_layout_width), so stop at 599.98px: at exactly 600px the toolbar
+ * is still the single desktop row. */
+@media (max-width: 599.98px) {
   /* Rows must not outgrow the frame: the Webflow embed is ~343px wide on a
    * phone, and dhtmlx gives each tab a 90px min-width, which pushed the
    * next arrow and Today off the edge. */
